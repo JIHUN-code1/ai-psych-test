@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI 심리테스트 자동 생성기</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", sans-serif;
+      background: #f5f7fb;
+      color: #111827;
+    }
+    .page {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+    header {
+      margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(79, 70, 229, 0.06);
+      color: #4f46e5;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .title {
+      margin-top: 10px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    .subtitle {
+      margin-top: 6px;
+      color: #6b7280;
+      font-size: 13px;
+    }
+
+    /* 카테고리 탭 */
+    .tabs-wrapper {
+      margin-top: 20px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      min-width: max-content;
+    }
+    .tab {
+      border-radius: 999px;
+      border: 1px solid #e5e7eb;
+      background: white;
+      padding: 7px 16px;
+      font-size: 13px;
+      color: #4b5563;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+    .tab:hover {
+      border-color: #c4b5fd;
+      background: #f9fafb;
+    }
+    .tab.active {
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      color: white;
+      border-color: transparent;
+      box-shadow: 0 5px 18px rgba(99, 102, 241, 0.35);
+    }
+
+    /* 상단 버튼 라인 */
+    .top-actions {
+      margin-top: 18px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn-main {
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      color: white;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .btn-main:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+      box-shadow: 0 14px 36px rgba(99, 102, 241, 0.5);
+    }
+    .btn-sub {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid #e5e7eb;
+      background: white;
+      font-size: 12px;
+      color: #4b5563;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+    .btn-sub:hover {
+      border-color: #c4b5fd;
+      background: #f9fafb;
+    }
+
+    /* 결과 영역 */
+    .result-wrapper {
+      margin-top: 22px;
+    }
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 18px 18px 20px;
+      box-shadow: 0 18px 50px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e5e7eb;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .card-desc {
+      margin-top: 4px;
+      font-size: 13px;
+      color: #6b7280;
+    }
+    .card-chip {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #4f46e5;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* 질문 카드들 */
+    .questions {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .question-card {
+      border-radius: 14px;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      padding: 12px 13px 12px;
+    }
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .question-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: #4f46e5;
+      background: rgba(79, 70, 229, 0.08);
+      border-radius: 999px;
+      padding: 3px 8px;
+    }
+    .question-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: #111827;
+    }
+    .options {
+      margin-top: 4px;
+      padding-left: 14px;
+      font-size: 13px;
+      color: #374151;
+    }
+    .options li + li {
+      margin-top: 2px;
+    }
+
+    /* 결과 해석 카드 */
+    .results-card {
+      margin-top: 16px;
+      border-top: 1px dashed #e5e7eb;
+      padding-top: 12px;
+    }
+    .results-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #4b5563;
+      margin-bottom: 6px;
+    }
+    .result-type {
+      margin-bottom: 8px;
+    }
+    .result-type strong {
+      font-size: 13px;
+      color: #111827;
+    }
+    .result-type p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #4b5563;
+      line-height: 1.5;
+    }
+
+    /* 하단 버튼들 */
+    .bottom-actions {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+    .btn-ghost {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid #e5e7eb;
+      background: white;
+      font-size: 12px;
+      color: #4b5563;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+    .btn-ghost:hover {
+      border-color: #c4b5fd;
+      background: #f9fafb;
+    }
+    .btn-outline {
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1px solid #6366f1;
+      background: white;
+      font-size: 12px;
+      color: #4f46e5;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .btn-outline:hover {
+      background: #eef2ff;
+    }
+
+    .empty-state {
+      margin-top: 24px;
+      font-size: 13px;
+      color: #9ca3af;
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        border-radius: 16px;
+        padding: 16px 14px 18px;
+      }
+      .card-title {
+        font-size: 16px;
+      }
+      .title {
+        font-size: 21px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="badge">AI 심리테스트 스튜디오</div>
+    <div class="title">AI 심리테스트 자동 생성기</div>
+    <div class="subtitle">
+      카테고리를 고르고 버튼만 누르면, AI가 질문·보기·결과 해석까지 한 번에 만들어 줍니다.
+    </div>
+  </header>
+
+  <!-- 카테고리 탭 -->
+  <div class="tabs-wrapper">
+    <div class="tabs" id="category-tabs">
+      <!-- JS에서 자동 생성 -->
+    </div>
+  </div>
+
+  <!-- 상단 액션 -->
+  <div class="top-actions">
+    <button class="btn-main" id="btn-generate">
+      테스트 생성하기
+    </button>
+    <button class="btn-sub" id="btn-regenerate">
+      다시 생성하기
+    </button>
+    <button class="btn-sub" id="btn-scroll-top">
+      다른 카테고리 보러가기
+    </button>
+  </div>
+
+  <!-- 결과 영역 -->
+  <div class="result-wrapper" id="result-wrapper">
+    <div class="empty-state">
+      상단 카테고리를 선택하고 <strong>테스트 생성하기</strong> 버튼을 눌러보세요 ✨
+    </div>
+  </div>
+</div>
+
+<script>
+  // 카테고리 목록
+  const categories = [
+    '연애 심리테스트',
+    '성격 심리테스트',
+    '금전/소비 성향 심리테스트',
+    '직장/커리어 심리테스트',
+    '우정/대인관계 심리테스트',
+    '라이프스타일 심리테스트',
+    '자기계발/목표 심리테스트',
+    '스트레스/감정 상태 심리테스트',
+    'MBTI 감성 심리테스트'
+  ];
+
+  let activeCategory = categories[0];
+  let lastTestData = null;
+
+  const tabsContainer = document.getElementById('category-tabs');
+  const resultWrapper = document.getElementById('result-wrapper');
+  const btnGenerate = document.getElementById('btn-generate');
+  const btnRegenerate = document.getElementById('btn-regenerate');
+  const btnScrollTop = document.getElementById('btn-scroll-top');
+
+  // 탭 그리기
+  function renderTabs() {
+    tabsContainer.innerHTML = '';
+    categories.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.className = 'tab' + (cat === activeCategory ? ' active' : '');
+      btn.textContent = cat;
+      btn.dataset.category = cat;
+      btn.addEventListener('click', () => {
+        activeCategory = cat;
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+      });
+      tabsContainer.appendChild(btn);
+    });
+  }
+  renderTabs();
+
+  // 결과 렌더링
+  function renderTest(test) {
+    lastTestData = test;
+    resultWrapper.innerHTML = '';
+
+    // 문자열(구버전)일 경우 그냥 pre로 표시
+    if (typeof test === 'string') {
+      const card = document.createElement('div');
+      card.className = 'card';
+      const pre = document.createElement('pre');
+      pre.style.whiteSpace = 'pre-wrap';
+      pre.style.fontSize = '13px';
+      pre.textContent = test;
+      card.appendChild(pre);
+      resultWrapper.appendChild(card);
+      return;
+    }
+
+    const { title, description, category, questions = [], results = [] } = test;
+
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    // 헤더
+    const header = document.createElement('div');
+    header.className = 'card-header';
+
+    const headerText = document.createElement('div');
+    const titleEl = document.createElement('div');
+    titleEl.className = 'card-title';
+    titleEl.textContent = title || 'AI 심리테스트';
+
+    const descEl = document.createElement('div');
+    descEl.className = 'card-desc';
+    descEl.textContent = description || '';
+
+    headerText.appendChild(titleEl);
+    headerText.appendChild(descEl);
+
+    const chip = document.createElement('div');
+    chip.className = 'card-chip';
+    chip.textContent = category || activeCategory;
+
+    header.appendChild(headerText);
+    header.appendChild(chip);
+    card.appendChild(header);
+
+    // 질문 카드들
+    const questionsWrap = document.createElement('div');
+    questionsWrap.className = 'questions';
+
+    questions.forEach((q, idx) => {
+      const qCard = document.createElement('div');
+      qCard.className = 'question-card';
+
+      const qHeader = document.createElement('div');
+      qHeader.className = 'question-header';
+
+      const qBadge = document.createElement('div');
+      qBadge.className = 'question-badge';
+      qBadge.textContent = `Q${idx + 1}`;
+
+      const qText = document.createElement('div');
+      qText.className = 'question-text';
+      qText.textContent = q.question || '';
+
+      qHeader.appendChild(qBadge);
+      qHeader.appendChild(qText);
+      qCard.appendChild(qHeader);
+
+      const ul = document.createElement('ul');
+      ul.className = 'options';
+      (q.options || []).forEach(opt => {
+        const li = document.createElement('li');
+        li.textContent = opt;
+        ul.appendChild(li);
+      });
+      qCard.appendChild(ul);
+
+      questionsWrap.appendChild(qCard);
+    });
+
+    card.appendChild(questionsWrap);
+
+    // 결과 해석
+    if (results && results.length) {
+      const resultsCard = document.createElement('div');
+      resultsCard.className = 'results-card';
+
+      const rt = document.createElement('div');
+      rt.className = 'results-title';
+      rt.textContent = '결과 해석 가이드';
+      resultsCard.appendChild(rt);
+
+      results.forEach(r => {
+        const box = document.createElement('div');
+        box.className = 'result-type';
+
+        const strong = document.createElement('strong');
+        strong.textContent = r.type || '유형';
+
+        const p = document.createElement('p');
+        p.textContent = r.description || '';
+
+        box.appendChild(strong);
+        box.appendChild(p);
+        resultsCard.appendChild(box);
+      });
+
+      card.appendChild(resultsCard);
+    }
+
+    // 하단 액션 버튼들 (복사 / 공유 / 다시 / 다른 테스트)
+    const bottom = document.createElement('div');
+    bottom.className = 'bottom-actions';
+
+    const btnCopy = document.createElement('button');
+    btnCopy.className = 'btn-ghost';
+    btnCopy.textContent = '결과 복사하기';
+    btnCopy.addEventListener('click', () => copyTestToClipboard());
+
+    const btnShare = document.createElement('button');
+    btnShare.className = 'btn-ghost';
+    btnShare.textContent = '공유하기';
+    btnShare.addEventListener('click', () => shareTest());
+
+    const btnAgain = document.createElement('button');
+    btnAgain.className = 'btn-outline';
+    btnAgain.textContent = '다시 생성하기';
+    btnAgain.addEventListener('click', () => generateTest(activeCategory));
+
+    const btnOther = document.createElement('button');
+    btnOther.className = 'btn-outline';
+    btnOther.textContent = '다른 테스트 하러가기';
+    btnOther.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    bottom.appendChild(btnCopy);
+    bottom.appendChild(btnShare);
+    bottom.appendChild(btnAgain);
+    bottom.appendChild(btnOther);
+
+    card.appendChild(bottom);
+
+    resultWrapper.appendChild(card);
+  }
+
+  // 클립보드로 복사
+  function copyTestToClipboard() {
+    if (!lastTestData) return alert('먼저 테스트를 생성해 주세요.');
+
+    let text = '';
+
+    if (typeof lastTestData === 'string') {
+      text = lastTestData;
+    } else {
+      const t = lastTestData;
+      text += `[${t.title || 'AI 심리테스트'}]\n`;
+      if (t.description) text += t.description + '\n\n';
+
+      (t.questions || []).forEach((q, i) => {
+        text += `Q${i + 1}. ${q.question}\n`;
+        (q.options || []).forEach(opt => { text += ` - ${opt}\n`; });
+        text += '\n';
+      });
+
+      if (t.results && t.results.length) {
+        text += '=== 결과 해석 ===\n';
+        t.results.forEach(r => {
+          text += `${r.type}\n${r.description}\n\n`;
+        });
+      }
+    }
+
+    navigator.clipboard.writeText(text)
+      .then(() => alert('클립보드에 복사됐어요!'))
+      .catch(() => alert('복사에 실패했습니다. (브라우저 권한 확인)'));
+  }
+
+  // 공유 (모바일 Web Share API)
+  function shareTest() {
+    if (!lastTestData) return alert('먼저 테스트를 생성해 주세요.');
+
+    let textTitle = 'AI 심리테스트';
+    let textBody = '';
+
+    if (typeof lastTestData === 'string') {
+      textBody = lastTestData.slice(0, 200) + '...';
+    } else {
+      textTitle = lastTestData.title || textTitle;
+      textBody = (lastTestData.description || '') + '\n\n';
+      if (lastTestData.questions && lastTestData.questions[0]) {
+        textBody += '예시 질문: ' + lastTestData.questions[0].question;
+      }
+    }
+
+    if (navigator.share) {
+      navigator.share({
+        title: textTitle,
+        text: textBody
+      }).catch(() => {});
+    } else {
+      alert('이 브라우저에서는 직접 복사해서 공유해 주세요 🙏');
+    }
+  }
+
+  // API 호출
+  async function generateTest(category) {
+    const cat = category || activeCategory;
+    btnGenerate.disabled = true;
+    btnGenerate.textContent = '생성 중...';
+
+    try {
+      const res = await fetch('http://localhost:4000/generate-test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ category: cat })
+      });
+      const data = await res.json();
+
+      renderTest(data.test);
+    } catch (e) {
+      console.error(e);
+      resultWrapper.innerHTML = '<div class="empty-state">테스트 생성 중 오류가 발생했습니다. 다시 시도해 주세요.</div>';
+    } finally {
+      btnGenerate.disabled = false;
+      btnGenerate.textContent = '테스트 생성하기';
+    }
+  }
+
+  btnGenerate.addEventListener('click', () => generateTest(activeCategory));
+  btnRegenerate.addEventListener('click', () => generateTest(activeCategory));
+  btnScrollTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+</script>
+</body>
+</html>
